@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stochastic Processes &amp; Probability Inequalities</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f7fc;
+    --card: #fff;
+    --ink: #172238;
+    --muted: #5e6c82;
+    --blue: #3264cf;
+    --teal: #078b7c;
+    --orange: #d47b25;
+    --line: #dce4ef;
+    --soft: #eff4ff;
+    --soft-teal: #eaf8f4;
+    --shadow: 0 12px 32px #19335c14;
+  }
+  * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header {
+    padding: 56px 22px 44px;
+    background: linear-gradient(125deg, #162752 0%, #3264cf 62%, #078b7c 100%);
+    color: #fff;
+  }
+  header > div, main { max-width: 1120px; margin: auto; }
+  .tag {
+    font-size: .76rem; font-weight: 800; letter-spacing: .14em;
+    text-transform: uppercase; opacity: .86;
+  }
+  h1 {
+    font-size: clamp(2.1rem, 5vw, 3.7rem);
+    line-height: 1.04; letter-spacing: -.045em; margin: 8px 0 12px;
+  }
+  header p { max-width: 900px; font-size: 1.06rem; opacity: .92; margin: 0; }
+  main { padding: 28px 20px 64px; }
+  .card {
+    margin: 22px 0; padding: 24px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+  }
+  h2 { font-size: 1.5rem; line-height: 1.2; margin: 0 0 10px; letter-spacing: -.02em; }
+  h3 { font-size: 1.06rem; margin: 18px 0 8px; }
+  p { margin: 8px 0; }
+  .lead { color: var(--muted); }
+  .muted { color: var(--muted); font-size: .9rem; }
+  .formula {
+    font: .95rem/1.7 ui-monospace, Consolas, "SFMono-Regular", monospace;
+    background: var(--soft); border-left: 4px solid var(--blue);
+    padding: 12px 15px; margin: 13px 0; border-radius: 0 10px 10px 0; overflow-x: auto;
+  }
+  .formula.teal { background: var(--soft-teal); border-left-color: var(--teal); }
+  .callout {
+    background: var(--soft-teal); border-left: 4px solid var(--teal);
+    padding: 12px 15px; border-radius: 0 10px 10px 0; margin: 13px 0;
+  }
+  .warning {
+    background: #fff5e8; border-left: 4px solid var(--orange);
+    padding: 12px 15px; border-radius: 0 10px 10px 0; margin: 13px 0;
+  }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid2 > * { min-width: 0; }
+  .controls {
+    display: flex; gap: 14px; align-items: end; flex-wrap: wrap; margin: 14px 0 18px;
+  }
+  .control { min-width: 135px; flex: 1 1 135px; }
+  .control label {
+    display: block; font-size: .76rem; font-weight: 800; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 5px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--blue); }
+  input[type="number"], select {
+    width: 100%; padding: 9px 10px; border: 1px solid #bac8dc; border-radius: 8px;
+    background: #fff; font: inherit;
+  }
+  button {
+    border: 0; border-radius: 9px; padding: 10px 16px; background: var(--blue);
+    color: #fff; font: inherit; font-weight: 750; cursor: pointer;
+  }
+  button:hover { filter: brightness(.97); }
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid #9db8ff; outline-offset: 2px;
+  }
+  .value { font-weight: 800; color: var(--blue); }
+  canvas {
+    width: 100%; height: 300px; display: block; background: #fcfdff;
+    border: 1px solid var(--line); border-radius: 10px;
+  }
+  canvas.short { height: 280px; }
+  .stats {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px; margin-top: 14px;
+  }
+  .stat {
+    border: 1px solid var(--line); border-radius: 11px; padding: 11px; background: #fbfcff;
+  }
+  .stat span {
+    display: block; color: var(--muted); font-size: .69rem; font-weight: 800;
+    letter-spacing: .06em; text-transform: uppercase;
+  }
+  .stat strong { font-size: 1.05rem; overflow-wrap: anywhere; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { padding: 8px 9px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f7faff; color: var(--muted); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; }
+  .table-wrap { overflow-x: auto; margin-top: 12px; }
+  ul { margin: 8px 0; padding-left: 22px; }
+  li { margin: 5px 0; }
+  @media (max-width: 760px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { padding: 18px; }
+    header { padding: 42px 18px 34px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="tag">Probability &amp; Statistics · Homework</div>
+    <h1>Stochastic processes<br>&amp; probability inequalities</h1>
+    <p>Simulate geometric Brownian motion and mean-reverting Ornstein–Uhlenbeck paths, see the Poisson limit of multinomial counts, and prove Markov’s and Chebyshev’s inequalities.</p>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. Geometric Brownian motion and Ornstein–Uhlenbeck</h2>
+    <p>Both processes are driven by a standard Brownian motion <var>W<sub>t</sub></var>, whose increments are independent and normally distributed: <var>W<sub>t</sub></var> − <var>W<sub>s</sub></var> ∼ N(0, <var>t</var> − <var>s</var>). They differ in what pulls the process: multiplicative growth versus a restoring force toward a mean.</p>
+
+    <h3>Geometric Brownian motion</h3>
+    <p>GBM is described by the stochastic differential equation</p>
+    <div class="formula">dS<sub>t</sub> = μ S<sub>t</sub> dt + σ S<sub>t</sub> dW<sub>t</sub></div>
+    <p>with initial value <var>S</var><sub>0</sub> &gt; 0. Its explicit solution is</p>
+    <div class="formula teal">S<sub>t</sub> = S<sub>0</sub> exp((μ − σ²/2)t + σW<sub>t</sub>)</div>
+    <p>So <var>S<sub>t</sub></var> is always positive and lognormal. Its mean is E[<var>S<sub>t</sub></var>] = <var>S</var><sub>0</sub>e<sup>μt</sup>; the typical path grows at rate μ − σ²/2 because of the volatility correction.</p>
+
+    <h3>Ornstein–Uhlenbeck process</h3>
+    <p>The OU process is mean-reverting:</p>
+    <div class="formula">dX<sub>t</sub> = θ(m − X<sub>t</sub>) dt + η dW<sub>t</sub></div>
+    <p>where <var>m</var> is the long-run mean, θ &gt; 0 is the speed of reversion and η &gt; 0 is the noise scale. Its explicit solution is</p>
+    <div class="formula teal">X<sub>t</sub> = m + (X<sub>0</sub> − m)e<sup>−θt</sup> + η ∫<sub>0</sub><sup>t</sup> e<sup>−θ(t−s)</sup>dW<sub>s</sub></div>
+    <p>Therefore E[<var>X<sub>t</sub></var>] = <var>m</var> + (<var>X</var><sub>0</sub> − <var>m</var>)e<sup>−θt</sup> and Var(<var>X<sub>t</sub></var>) = (η²/(2θ))(1 − e<sup>−2θt</sup>). As <var>t</var> → ∞, the process approaches a stationary distribution with mean <var>m</var> and variance η²/(2θ). Unlike GBM, an OU path can be negative: the restoring force is additive, not multiplicative.</p>
+
+    <h3>Comparing the trajectories</h3>
+    <p>GBM is a model for prices and multiplicative growth; its paths fan out exponentially and never cross zero. OU is a model for spreads, volatility or deviations from an equilibrium; its paths are pulled back toward <var>m</var> and fluctuate around it. The simulation below uses the exact transition laws, so it avoids negative GBM values even for large time steps.</p>
+    <div class="controls">
+      <div class="control">
+        <label for="mu">GBM drift μ <span class="value" id="muOut">0.08</span></label>
+        <input id="mu" type="range" min="-0.2" max="0.3" step="0.01" value="0.08">
+      </div>
+      <div class="control">
+        <label for="sigma">GBM volatility σ <span class="value" id="sigmaOut">0.25</span></label>
+        <input id="sigma" type="range" min="0.05" max="0.6" step="0.01" value="0.25">
+      </div>
+      <div class="control">
+        <label for="theta">OU speed θ <span class="value" id="thetaOut">1.5</span></label>
+        <input id="theta" type="range" min="0.2" max="3" step="0.1" value="1.5">
+      </div>
+      <div class="control">
+        <label for="eta">OU noise η <span class="value" id="etaOut">0.5</span></label>
+        <input id="eta" type="range" min="0.1" max="0.8" step="0.05" value="0.5">
+      </div>
+      <div class="control">
+        <label for="horizon">Horizon T <span class="value" id="horizonOut">3</span></label>
+        <input id="horizon" type="range" min="1" max="5" step="0.5" value="3">
+      </div>
+      <div class="control">
+        <label for="paths">Paths <span class="value" id="pathsOut">20</span></label>
+        <input id="paths" type="range" min="5" max="40" step="1" value="20">
+      </div>
+      <button id="runProcesses">Run simulation</button>
+    </div>
+    <div class="grid2">
+      <div>
+        <h3>Geometric Brownian motion</h3>
+        <canvas id="gbmPlot" aria-label="Simulated geometric Brownian motion paths"></canvas>
+      </div>
+      <div>
+        <h3>Ornstein–Uhlenbeck process</h3>
+        <canvas id="ouPlot" aria-label="Simulated Ornstein-Uhlenbeck paths"></canvas>
+      </div>
+    </div>
+    <div class="stats" id="processStats"></div>
+    <p class="muted">Dashed line: theoretical mean. The two panels use the same number of paths and time grid; the vertical scales are independent because their units differ.</p>
+  </section>
+
+  <section class="card">
+    <h2>2. From Multinomial to Poisson</h2>
+    <p>Consider <var>n</var> independent trials with <var>m</var> categories and probabilities <var>p</var><sub>1</sub>, …, <var>p<sub>m</sub></var>. The vector of counts has the multinomial distribution</p>
+    <div class="formula">P(N₁ = k₁, …, N<sub>m</sub> = k<sub>m</sub>) = n! / [(n − s)! ∏ k<sub>i</sub>!] · (1 − Σp<sub>i</sub>)<sup>n−s</sup> ∏ p<sub>i</sub><sup>k<sub>i</sub></sup></div>
+    <p>where <var>s</var> = <var>k</var><sub>1</sub> + … + <var>k<sub>m</sub></var>. To obtain a Poisson limit, fix positive numbers <var>λ</var><sub>1</sub>, …, <var>λ<sub>m</sub></var> and let <var>n</var> grow while</p>
+    <div class="formula teal">p<sub>i</sub> = λ<sub>i</sub> / n, &nbsp; the remaining probability p<sub>0</sub> = 1 − (λ₁ + … + λ<sub>m</sub>)/n goes to the residual category.</div>
+    <p>For fixed <var>k</var><sub>1</sub>, …, <var>k<sub>m</sub></var> and large <var>n</var>, the falling factorial satisfies <var>n</var>!/(<var>n</var> − <var>s</var>)! ∼ <var>n<sup>s</sup></var>; the factors <var>n</var><sup>−s</sup> cancel with ∏<var>p<sub>i</sub><sup>k<sub>i</sub></sup></var>; and (<var>1</var> − Σ<var>λ<sub>i</sub></var>/<var>n</var>)<sup><var>n</var></sup> → e<sup>−Σλ<sub>i</sub></sup>. Therefore</p>
+    <div class="formula">P(N₁ = k₁, …, N<sub>m</sub> = k<sub>m</sub>) → ∏<sub>i=1</sub><sup>m</sup> e<sup>−λ<sub>i</sub></sup> λ<sub>i</sub><sup>k<sub>i</sub></sup> / k<sub>i</sub>!</div>
+    <p>The limit is the joint law of <var>m</var> independent Poisson random variables with parameters <var>λ</var><sub>1</sub>, …, <var>λ<sub>m</sub></var>. In particular, for one category the marginal is Binomial(<var>n</var>, λ<sub>1</sub>/<var>n</var>) → Poisson(<var>λ</var><sub>1</sub>), the classical Poisson limit of the binomial.</p>
+    <div class="callout"><strong>Why the residual category?</strong> With fixed <var>m</var> and <var>p<sub>i</sub></var> = λ<sub>i</sub>/<var>n</var>, the probabilities do not sum to 1 unless there is a residual category or <var>m</var> grows with <var>n</var>. The residual category absorbs the remaining trials; for the first <var>m</var> counts, its only role is to leave the limit unchanged. Another way to say the same thing: if independent Poisson(<var>λ<sub>i</sub></var>) variables are conditioned on their total, the conditional law is multinomial with probabilities <var>λ<sub>i</sub></var>/Σ<var>λ</var>.</div>
+    <p class="muted">Interactive check: choose λ<sub>1</sub>, λ<sub>2</sub>, λ<sub>3</sub>, the number of trials <var>n</var>, and a count triple (k<sub>1</sub>, k<sub>2</sub>, k<sub>3</sub>). The chart shows the marginal law of N₁ (Binomial vs Poisson); the table compares a joint multinomial probability with the product of Poisson probabilities.</p>
+    <div class="controls">
+      <div class="control">
+        <label for="lam1">λ₁ <span class="value" id="lam1Out">2</span></label>
+        <input id="lam1" type="range" min="0.5" max="4" step="0.5" value="2">
+      </div>
+      <div class="control">
+        <label for="lam2">λ₂ <span class="value" id="lam2Out">3</span></label>
+        <input id="lam2" type="range" min="0.5" max="4" step="0.5" value="3">
+      </div>
+      <div class="control">
+        <label for="lam3">λ₃ <span class="value" id="lam3Out">1</span></label>
+        <input id="lam3" type="range" min="0.5" max="3" step="0.5" value="1">
+      </div>
+      <div class="control">
+        <label for="nTrials">Trials n <span class="value" id="nOut">50</span></label>
+        <input id="nTrials" type="range" min="10" max="500" step="10" value="50">
+      </div>
+      <div class="control">
+        <label for="k1">k₁</label>
+        <input id="k1" type="number" min="0" max="8" step="1" value="1">
+      </div>
+      <div class="control">
+        <label for="k2">k₂</label>
+        <input id="k2" type="number" min="0" max="8" step="1" value="2">
+      </div>
+      <div class="control">
+        <label for="k3">k₃</label>
+        <input id="k3" type="number" min="0" max="8" step="1" value="0">
+      </div>
+      <button id="runMulti">Update</button>
+    </div>
+    <div class="grid2">
+      <div>
+        <h3>Marginal law of N₁</h3>
+        <canvas id="multiPlot" class="short" aria-label="Binomial and Poisson probability mass functions"></canvas>
+      </div>
+      <div>
+        <h3>Joint probability</h3>
+        <div class="table-wrap">
+          <table id="multiTable">
+            <thead><tr><th>Counts (k₁,k₂,k₃)</th><th>Multinomial</th><th>Poisson product</th><th>|diff|</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="stats" id="multiStats"></div>
+        <p class="muted" id="multiNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. Markov’s and Chebyshev’s inequalities</h2>
+    <h3>Markov’s inequality</h3>
+    <p>Let <var>X</var> be a nonnegative random variable and <var>a</var> &gt; 0. Then</p>
+    <div class="formula teal">P(X ≥ a) ≤ E[X] / a</div>
+    <p><strong>Discrete proof.</strong> If <var>X</var> takes values <var>x</var> ≥ 0, then</p>
+    <div class="formula">E[X] = Σ<sub>x</sub> x P(X = x) ≥ Σ<sub>x ≥ a</sub> x P(X = x) ≥ a Σ<sub>x ≥ a</sub> P(X = x) = a P(X ≥ a).</div>
+    <p><strong>Continuous proof.</strong> For a density <var>f</var> supported on [0, ∞),</p>
+    <div class="formula">E[X] = ∫<sub>0</sub><sup>∞</sup> x f(x) dx ≥ ∫<sub>a</sub><sup>∞</sup> x f(x) dx ≥ a ∫<sub>a</sub><sup>∞</sup> f(x) dx = a P(X ≥ a).</div>
+    <p>More generally, <var>a</var>·1<sub>{X ≥ a}</sub> ≤ <var>X</var> pointwise; taking expectations gives the result without needing a density. The bound is useful when only the mean is known, but it can be very loose. Equality is approached by a variable that is mostly 0 and occasionally equals <var>a</var>.</p>
+
+    <h3>Chebyshev’s inequality</h3>
+    <p>Let <var>X</var> have finite mean μ and variance σ², and let <var>a</var> &gt; 0. Then</p>
+    <div class="formula teal">P(|X − μ| ≥ a) ≤ σ² / a²</div>
+    <p><strong>Proof.</strong> Apply Markov’s inequality to the nonnegative variable <var>Y</var> = (<var>X</var> − μ)² with threshold <var>a</var>²:</p>
+    <div class="formula">P(|X − μ| ≥ a) = P(Y ≥ a²) ≤ E[Y] / a² = σ² / a².</div>
+    <p>For continuous <var>X</var>, the same argument is the integral inequality</p>
+    <div class="formula">σ² = ∫<sub>ℝ</sub> (x − μ)² f(x) dx ≥ ∫<sub>|x−μ| ≥ a</sub> (x − μ)² f(x) dx ≥ a² P(|X − μ| ≥ a).</div>
+    <p>Equivalently, P(|X − μ| ≥ kσ) ≤ 1/k². Chebyshev gives a distribution-free bound; for a normal variable it is much larger than the exact tail, as the comparison below shows. Its main use is theoretical: applied to a sample mean, it proves that the sample average converges in probability to μ.</p>
+    <div class="callout"><strong>Application to the sample mean.</strong> If <var>X</var><sub>1</sub>, …, <var>X<sub>n</sub></var> are i.i.d. with mean μ and variance σ², then Var(<var>X̄</var>) = σ²/<var>n</var>. Chebyshev gives P(|<var>X̄</var> − μ| ≥ ε) ≤ σ²/(<var>n</var>ε²) → 0.</div>
+    <canvas id="ineqPlot" class="short" aria-label="Comparison of Markov and Chebyshev bounds with exact tails"></canvas>
+    <p class="muted">Left: Chebyshev bound 1/k² versus the exact two-sided normal tail P(|Z| ≥ k). Right: Markov bound 1/a versus the exact exponential tail e<sup>−a</sup> for mean 1. The bounds are valid but often loose.</p>
+  </section>
+
+  <section class="card">
+    <h2>4. Key points</h2>
+    <ul>
+      <li><strong>GBM</strong> is multiplicative and positive: S<sub>t</sub> = S<sub>0</sub>exp((μ − σ²/2)t + σW<sub>t</sub>); its mean grows as S<sub>0</sub>e<sup>μt</sup>.</li>
+      <li><strong>OU</strong> is mean-reverting: E[X<sub>t</sub>] = m + (X<sub>0</sub> − m)e<sup>−θt</sup> and the stationary variance is η²/(2θ); paths may be negative.</li>
+      <li><strong>Multinomial → Poisson:</strong> with p<sub>i</sub> = λ<sub>i</sub>/n and a residual category, the first m counts converge jointly to independent Poisson(λ<sub>i</sub>) variables.</li>
+      <li><strong>Markov:</strong> P(X ≥ a) ≤ E[X]/a for X ≥ 0. <strong>Chebyshev:</strong> P(|X − μ| ≥ a) ≤ σ²/a², obtained by applying Markov to (X − μ)².</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  function fitCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const width = Math.max(280, rect.width);
+    const height = parseFloat(getComputedStyle(canvas).height) || 300;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, width, height };
+  }
+
+  function drawAxes(ctx, w, h, pad) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = '#dce4ef';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, h - pad.b);
+    ctx.lineTo(w - pad.r, h - pad.b);
+    ctx.stroke();
+  }
+
+  function drawGrid(ctx, w, h, pad, yMin, yMax, ticks, yLabel) {
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= ticks; i++) {
+      const value = yMin + (yMax - yMin) * i / ticks;
+      const y = pad.t + (1 - i / ticks) * (h - pad.t - pad.b);
+      ctx.strokeStyle = '#edf2f9';
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#5e6c82';
+      ctx.fillText(formatTick(value), pad.l - 7, y);
+    }
+    ctx.save();
+    ctx.translate(13, (pad.t + h - pad.b) / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#5e6c82';
+    ctx.fillText(yLabel, 0, 0);
+    ctx.restore();
+  }
+
+  function formatTick(v) {
+    if (Math.abs(v) >= 100) return v.toFixed(0);
+    if (Math.abs(v) >= 10) return v.toFixed(1);
+    return v.toFixed(2);
+  }
+
+  function drawXLabels(ctx, w, h, pad, labels) {
+    ctx.fillStyle = '#5e6c82';
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    labels.forEach(({ x, text }) => ctx.fillText(text, x, h - pad.b + 8));
+  }
+
+  function normalSample() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function mean(values) {
+    return values.reduce((a, b) => a + b, 0) / values.length;
+  }
+
+  function sampleVariance(values) {
+    const m = mean(values);
+    return values.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, values.length - 1);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* GBM and OU                                                         */
+  /* ------------------------------------------------------------------ */
+
+  function drawProcessPlot(canvas, paths, times, meanLine, yLabel) {
+    const { ctx, width: w, height: h } = fitCanvas(canvas);
+    const pad = { l: 52, r: 14, t: 16, b: 34 };
+    let yMin = Math.min(...meanLine), yMax = Math.max(...meanLine);
+    paths.forEach((path) => {
+      yMin = Math.min(yMin, ...path);
+      yMax = Math.max(yMax, ...path);
+    });
+    const span = (yMax - yMin) || 1;
+    yMin -= span * 0.06;
+    yMax += span * 0.06;
+    const T = times[times.length - 1] || 1;
+    const x = (t) => pad.l + t / T * (w - pad.l - pad.r);
+    const y = (v) => pad.t + (1 - (v - yMin) / (yMax - yMin)) * (h - pad.t - pad.b);
+
+    drawAxes(ctx, w, h, pad);
+    drawGrid(ctx, w, h, pad, yMin, yMax, 4, yLabel);
+
+    const palette = ['#3264cf', '#078b7c', '#d47b25', '#8e44ad', '#2e8b57', '#c0392b', '#0e7490'];
+    paths.forEach((path, index) => {
+      ctx.strokeStyle = palette[index % palette.length];
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      path.forEach((v, i) => {
+        const px = x(times[i]), py = y(v);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+
+    ctx.strokeStyle = '#111827';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    meanLine.forEach((v, i) => {
+      const px = x(times[i]), py = y(v);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    drawXLabels(ctx, w, h, pad, [
+      { x: x(0), text: '0' },
+      { x: x(T / 2), text: (T / 2).toFixed(1) },
+      { x: x(T), text: T.toFixed(1) }
+    ]);
+    ctx.fillStyle = '#5e6c82';
+    ctx.textAlign = 'center';
+    ctx.fillText('time t', (pad.l + w - pad.r) / 2, h - 14);
+  }
+
+  function runProcesses() {
+    const mu = parseFloat($('mu').value);
+    const sigma = parseFloat($('sigma').value);
+    const theta = parseFloat($('theta').value);
+    const eta = parseFloat($('eta').value);
+    const T = parseFloat($('horizon').value);
+    const paths = parseInt($('paths').value, 10);
+    const steps = 260;
+    const dt = T / steps;
+    const times = Array.from({ length: steps + 1 }, (_, i) => i * dt);
+    const gbmPaths = [];
+    const ouPaths = [];
+    const S0 = 100;
+    const X0 = 1.5;
+    const m = 0;
+
+    for (let p = 0; p < paths; p++) {
+      let S = S0;
+      let X = X0;
+      const gPath = [S];
+      const oPath = [X];
+      for (let i = 1; i <= steps; i++) {
+        const z1 = normalSample();
+        S *= Math.exp((mu - 0.5 * sigma * sigma) * dt + sigma * Math.sqrt(dt) * z1);
+        gPath.push(S);
+
+        const z2 = normalSample();
+        const decay = Math.exp(-theta * dt);
+        X = m + (X - m) * decay + eta * Math.sqrt((1 - decay * decay) / (2 * theta)) * z2;
+        oPath.push(X);
+      }
+      gbmPaths.push(gPath);
+      ouPaths.push(oPath);
+    }
+
+    const gbmMean = times.map((t) => S0 * Math.exp(mu * t));
+    const ouMean = times.map((t) => m + (X0 - m) * Math.exp(-theta * t));
+    const gbmFinal = gbmPaths.map((p) => p[p.length - 1]);
+    const ouFinal = ouPaths.map((p) => p[p.length - 1]);
+    const ouVarTheory = eta * eta / (2 * theta) * (1 - Math.exp(-2 * theta * T));
+    const ouMeanTheory = m + (X0 - m) * Math.exp(-theta * T);
+
+    $('muOut').textContent = mu.toFixed(2);
+    $('sigmaOut').textContent = sigma.toFixed(2);
+    $('thetaOut').textContent = theta.toFixed(1);
+    $('etaOut').textContent = eta.toFixed(2);
+    $('horizonOut').textContent = T.toFixed(1);
+    $('pathsOut').textContent = String(paths);
+
+    drawProcessPlot($('gbmPlot'), gbmPaths, times, gbmMean, 'S');
+    drawProcessPlot($('ouPlot'), ouPaths, times, ouMean, 'X');
+
+    $('processStats').innerHTML = [
+      ['GBM mean at T', mean(gbmFinal).toFixed(2) + ' / ' + (S0 * Math.exp(mu * T)).toFixed(2)],
+      ['GBM median at T', (S0 * Math.exp((mu - 0.5 * sigma * sigma) * T)).toFixed(2)],
+      ['OU mean at T', mean(ouFinal).toFixed(3) + ' / ' + ouMeanTheory.toFixed(3)],
+      ['OU variance at T', sampleVariance(ouFinal).toFixed(3) + ' / ' + ouVarTheory.toFixed(3)]
+    ].map(([label, value]) => '<div class="stat"><span>' + label + '</span><strong>' + value + '</strong></div>').join('');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Multinomial -> Poisson                                             */
+  /* ------------------------------------------------------------------ */
+
+  function lgamma(z) {
+    const c = [76.18009172947146, -86.50532032941677, 24.01409824083091,
+      -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+    let x = z;
+    let y = z;
+    let tmp = x + 5.5;
+    tmp -= (x + 0.5) * Math.log(tmp);
+    let ser = 1.000000000190015;
+    for (let j = 0; j < 6; j++) ser += c[j] / ++y;
+    return -tmp + Math.log(2.5066282746310005 * ser / x);
+  }
+
+  function logFactorial(k) {
+    return lgamma(k + 1);
+  }
+
+  function logChoose(n, k) {
+    return logFactorial(n) - logFactorial(k) - logFactorial(n - k);
+  }
+
+  function binomPmf(n, k, p) {
+    if (k < 0 || k > n || p < 0 || p > 1) return 0;
+    const logp = logChoose(n, k) + k * Math.log(p || 1e-300) + (n - k) * Math.log(1 - p || 1e-300);
+    return Math.exp(logp);
+  }
+
+  function poissonPmf(k, lambda) {
+    return Math.exp(-lambda + k * Math.log(lambda) - logFactorial(k));
+  }
+
+  function multinomialPmf(n, lambdas, ks) {
+    const sumK = ks.reduce((a, b) => a + b, 0);
+    const sumL = lambdas.reduce((a, b) => a + b, 0);
+    if (sumK > n || n <= sumL) return 0;
+    const p0 = 1 - sumL / n;
+    let logp = logFactorial(n) - logFactorial(n - sumK) - sumK * Math.log(n) + (n - sumK) * Math.log(p0);
+    for (let i = 0; i < lambdas.length; i++) {
+      if (ks[i] < 0) return 0;
+      logp += ks[i] * Math.log(lambdas[i]) - logFactorial(ks[i]);
+    }
+    return Math.exp(logp);
+  }
+
+  function productPoisson(lambdas, ks) {
+    let logp = 0;
+    for (let i = 0; i < lambdas.length; i++) {
+      logp += -lambdas[i] + ks[i] * Math.log(lambdas[i]) - logFactorial(ks[i]);
+    }
+    return Math.exp(logp);
+  }
+
+  function drawMultiChart(canvas, lambda1, n) {
+    const { ctx, width: w, height: h } = fitCanvas(canvas);
+    const pad = { l: 46, r: 14, t: 16, b: 34 };
+    const p = lambda1 / n;
+    const maxK = 14;
+    const binom = Array.from({ length: maxK + 1 }, (_, k) => binomPmf(n, k, p));
+    const pois = Array.from({ length: maxK + 1 }, (_, k) => poissonPmf(k, lambda1));
+    const yMax = Math.max(0.001, ...binom, ...pois) * 1.1;
+    const x = (k) => pad.l + (k + 0.5) / (maxK + 1) * (w - pad.l - pad.r);
+    const y = (v) => pad.t + (1 - v / yMax) * (h - pad.t - pad.b);
+
+    drawAxes(ctx, w, h, pad);
+    drawGrid(ctx, w, h, pad, 0, yMax, 4, 'probability');
+
+    const barW = (w - pad.l - pad.r) / (maxK + 1) * 0.6;
+    binom.forEach((v, k) => {
+      ctx.fillStyle = 'rgba(50,100,207,.72)';
+      ctx.fillRect(x(k) - barW / 2, y(v), barW, h - pad.b - y(v));
+    });
+
+    ctx.strokeStyle = '#c0392b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    pois.forEach((v, k) => {
+      if (k === 0) ctx.moveTo(x(k), y(v)); else ctx.lineTo(x(k), y(v));
+    });
+    ctx.stroke();
+    ctx.fillStyle = '#c0392b';
+    pois.forEach((v, k) => {
+      ctx.beginPath(); ctx.arc(x(k), y(v), 3, 0, Math.PI * 2); ctx.fill();
+    });
+
+    drawXLabels(ctx, w, h, pad, [
+      { x: x(0), text: '0' },
+      { x: x(4), text: '4' },
+      { x: x(8), text: '8' },
+      { x: x(12), text: '12' }
+    ]);
+    ctx.fillStyle = '#5e6c82';
+    ctx.textAlign = 'center';
+    ctx.fillText('k  (blue bars: Binomial; red line: Poisson)', (pad.l + w - pad.r) / 2, h - 14);
+  }
+
+  function runMultinomial() {
+    const lambda1 = parseFloat($('lam1').value);
+    const lambda2 = parseFloat($('lam2').value);
+    const lambda3 = parseFloat($('lam3').value);
+    const n = parseInt($('nTrials').value, 10);
+    const k1 = parseInt($('k1').value, 10) || 0;
+    const k2 = parseInt($('k2').value, 10) || 0;
+    const k3 = parseInt($('k3').value, 10) || 0;
+    $('lam1Out').textContent = lambda1.toFixed(1);
+    $('lam2Out').textContent = lambda2.toFixed(1);
+    $('lam3Out').textContent = lambda3.toFixed(1);
+    $('nOut').textContent = String(n);
+
+    const lambdas = [lambda1, lambda2, lambda3];
+    const sumL = lambda1 + lambda2 + lambda3;
+    const p0 = 1 - sumL / n;
+    const table = $('multiTable').querySelector('tbody');
+    const rows = [[0, 0, 0], [1, 0, 0], [k1, k2, k3]];
+    const uniq = [];
+    const seen = new Set();
+    rows.forEach((r) => {
+      const key = r.join(',');
+      if (!seen.has(key)) { seen.add(key); uniq.push(r); }
+    });
+    table.innerHTML = uniq.map((ks) => {
+      const pm = multinomialPmf(n, lambdas, ks);
+      const pp = productPoisson(lambdas, ks);
+      return '<tr><td>(' + ks.join(', ') + ')</td><td>' + pm.toExponential(3) + '</td><td>' + pp.toExponential(3) + '</td><td>' + Math.abs(pm - pp).toExponential(2) + '</td></tr>';
+    }).join('');
+
+    const pSelM = multinomialPmf(n, lambdas, [k1, k2, k3]);
+    const pSelP = productPoisson(lambdas, [k1, k2, k3]);
+    const maxK = 14;
+    let maxErr = 0;
+    for (let k = 0; k <= maxK; k++) {
+      maxErr = Math.max(maxErr, Math.abs(binomPmf(n, k, lambda1 / n) - poissonPmf(k, lambda1)));
+    }
+    $('multiStats').innerHTML = [
+      ['n', String(n)],
+      ['Residual p₀', p0 > 0 ? p0.toFixed(3) : 'increase n'],
+      ['Selected P', pSelM.toExponential(2) + ' / ' + pSelP.toExponential(2)],
+      ['Max marginal error', maxErr.toExponential(2)]
+    ].map(([label, value]) => '<div class="stat"><span>' + label + '</span><strong>' + value + '</strong></div>').join('');
+
+    $('multiNote').textContent = p0 > 0
+      ? 'As n grows, the multinomial probabilities approach the product of Poisson probabilities. The residual category absorbs the remaining trials.'
+      : 'n must be larger than λ₁ + λ₂ + λ₃ so that the residual probability is positive.';
+    if (p0 > 0) drawMultiChart($('multiPlot'), lambda1, n);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Markov and Chebyshev comparison                                    */
+  /* ------------------------------------------------------------------ */
+
+  function erf(x) {
+    const sign = Math.sign(x);
+    x = Math.abs(x);
+    const t = 1 / (1 + 0.3275911 * x);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return sign * y;
+  }
+
+  function normalCdf(z) {
+    return 0.5 * (1 + erf(z / Math.SQRT2));
+  }
+
+  function drawInequalities() {
+    const canvas = $('ineqPlot');
+    const { ctx, width: w, height: h } = fitCanvas(canvas);
+    const gap = 24;
+    const panelW = (w - gap) / 2;
+    const drawPanel = (ox, xMax, bound, exact, title, xLabel, yMax) => {
+      const pad = { l: 44, r: 14, t: 20, b: 34 };
+      const pw = panelW - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const X = (v) => ox + pad.l + (v - 1) / (xMax - 1) * pw;
+      const Y = (v) => pad.t + (1 - v / yMax) * ph;
+      ctx.strokeStyle = '#dce4ef';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(ox + pad.l, pad.t);
+      ctx.lineTo(ox + pad.l, h - pad.b);
+      ctx.lineTo(ox + panelW - pad.r, h - pad.b);
+      ctx.stroke();
+
+      ctx.fillStyle = '#5e6c82';
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(title, ox + panelW / 2, 4);
+
+      for (let i = 0; i <= 4; i++) {
+        const val = yMax * i / 4;
+        const yy = Y(val);
+        ctx.strokeStyle = '#edf2f9';
+        ctx.beginPath(); ctx.moveTo(ox + pad.l, yy); ctx.lineTo(ox + panelW - pad.r, yy); ctx.stroke();
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(val.toFixed(2), ox + pad.l - 6, yy);
+      }
+
+      const plot = (fn, color, dashed) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash(dashed ? [5, 4] : []);
+        ctx.beginPath();
+        for (let i = 0; i <= 200; i++) {
+          const xv = 1 + (xMax - 1) * i / 200;
+          const px = X(xv), py = Y(fn(xv));
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      };
+      plot(bound, '#c0392b', true);
+      plot(exact, '#3264cf', false);
+
+      ctx.fillStyle = '#5e6c82';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let i = 0; i <= 3; i++) {
+        const xv = 1 + (xMax - 1) * i / 3;
+        ctx.fillText(xv.toFixed(1), X(xv), h - pad.b + 8);
+      }
+      ctx.fillText(xLabel, ox + panelW / 2, h - 14);
+    };
+
+    drawPanel(0, 4, (k) => 1 / (k * k), (k) => 2 * (1 - normalCdf(k)), 'Chebyshev vs normal tail', 'k', 1.0);
+    drawPanel(panelW + gap, 5, (a) => 1 / a, (a) => Math.exp(-a), 'Markov vs exponential tail', 'a', 1.0);
+
+    ctx.fillStyle = '#5e6c82';
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('dashed: bound   solid: exact', 16, h - 14);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Init                                                               */
+  /* ------------------------------------------------------------------ */
+
+  window.addEventListener('DOMContentLoaded', () => {
+    ['mu', 'sigma', 'theta', 'eta', 'horizon', 'paths'].forEach((id) => {
+      $(id).addEventListener('input', () => {
+        if (id === 'mu') $('muOut').textContent = parseFloat($('mu').value).toFixed(2);
+        if (id === 'sigma') $('sigmaOut').textContent = parseFloat($('sigma').value).toFixed(2);
+        if (id === 'theta') $('thetaOut').textContent = parseFloat($('theta').value).toFixed(1);
+        if (id === 'eta') $('etaOut').textContent = parseFloat($('eta').value).toFixed(2);
+        if (id === 'horizon') $('horizonOut').textContent = parseFloat($('horizon').value).toFixed(1);
+        if (id === 'paths') $('pathsOut').textContent = $('paths').value;
+      });
+    });
+    $('runProcesses').addEventListener('click', runProcesses);
+
+    ['lam1', 'lam2', 'lam3', 'nTrials', 'k1', 'k2', 'k3'].forEach((id) => {
+      $(id).addEventListener('input', () => {
+        if (id === 'lam1') $('lam1Out').textContent = parseFloat($('lam1').value).toFixed(1);
+        if (id === 'lam2') $('lam2Out').textContent = parseFloat($('lam2').value).toFixed(1);
+        if (id === 'lam3') $('lam3Out').textContent = parseFloat($('lam3').value).toFixed(1);
+        if (id === 'nTrials') $('nOut').textContent = $('nTrials').value;
+      });
+    });
+    $('runMulti').addEventListener('click', runMultinomial);
+
+    runProcesses();
+    runMultinomial();
+    drawInequalities();
+  });
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      runProcesses();
+      if (parseFloat($('lam1').value) + parseFloat($('lam2').value) + parseFloat($('lam3').value) < parseFloat($('nTrials').value)) {
+        runMultinomial();
+      }
+      drawInequalities();
+    }, 200);
+  });
+})();
+</script>
+</body>
+</html>
